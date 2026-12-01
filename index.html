@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060913" />
+  <title>Risk Perception & Risk Governance — Aurora 3D Deck</title>
+  <style>
+    :root {
+      --bg-base: #060913;
+      --glass-slide: rgba(13, 19, 36, 0.82);
+      --glass-card: rgba(22, 32, 58, 0.76);
+      --emerald: #00f5d4;
+      --cyan: #38bdf8;
+      --violet: #8b5cf6;
+      --violet-soft: #c4b5fd;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-glow: rgba(0, 245, 212, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Tahoma, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ================= MOVING AURORA BACKGROUND ORBS ================= */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(95px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 520px;
+      height: 520px;
+      background: radial-gradient(circle, var(--emerald), transparent 70%);
+      top: -120px;
+      left: -100px;
+      animation: driftOne 14s ease-in-out infinite alternate;
+    }
+
+    .orb-2 {
+      width: 580px;
+      height: 580px;
+      background: radial-gradient(circle, var(--violet), transparent 70%);
+      bottom: -150px;
+      right: -100px;
+      animation: driftTwo 17s ease-in-out infinite alternate;
+    }
+
+    .orb-3 {
+      width: 420px;
+      height: 420px;
+      background: radial-gradient(circle, var(--cyan), transparent 70%);
+      top: 35%;
+      left: 42%;
+      opacity: 0.3;
+      animation: driftThree 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes driftOne {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(220px, 120px) scale(1.15); }
+      100% { transform: translate(100px, 260px) scale(0.95); }
+    }
+
+    @keyframes driftTwo {
+      0% { transform: translate(0, 0) scale(1.05); }
+      50% { transform: translate(-220px, -140px) scale(0.9); }
+      100% { transform: translate(-120px, -250px) scale(1.18); }
+    }
+
+    @keyframes driftThree {
+      0% { transform: translate(-100px, -60px) scale(0.9); }
+      50% { transform: translate(120px, 80px) scale(1.2); }
+      100% { transform: translate(-50px, 110px) scale(1); }
+    }
+
+    /* 3D Flowing Particle Wave Canvas */
+    #bg3dCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ================= TOP TOOLBAR ================= */
+    .toolbar {
+      position: relative;
+      z-index: 20;
+      background: rgba(6, 9, 19, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.35);
+      padding: calc(8px + env(safe-area-inset-top)) 24px 8px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--violet-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 14px var(--emerald);
+      animation: pulseDot 1.8s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(22, 32, 58, 0.72);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--emerald);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 245, 212, 0.25);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .btn-accent {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #040914;
+      border: none;
+      font-weight: 700;
+    }
+
+    .btn-accent:hover {
+      background: linear-gradient(135deg, #5efce8, var(--emerald));
+      box-shadow: 0 6px 20px rgba(0, 245, 212, 0.4);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, var(--violet), var(--cyan), var(--emerald));
+      box-shadow: 0 0 12px var(--emerald);
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ================= 3D STAGE & SLIDES ================= */
+    .stage-viewport {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1800px;
+      padding: 16px 24px;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .slide {
+      position: absolute;
+      width: min(1180px, 94vw);
+      height: min(630px, 100%);
+      background: var(--glass-slide);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      padding: 28px 42px 20px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow:
+        0 25px 65px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform-style: preserve-3d;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(140px, 0, -260px) rotateY(-20deg) scale(0.9);
+      transition:
+        transform 0.7s cubic-bezier(0.2, 0.85, 0.25, 1),
+        opacity 0.55s ease;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translate3d(-140px, 0, -260px) rotateY(20deg) scale(0.9);
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+    }
+
+    /* Staggered 3D Entrance */
+    .slide.active .anim-item {
+      animation: pop3D 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide.active .delay-1 { animation-delay: 0.06s; }
+    .slide.active .delay-2 { animation-delay: 0.14s; }
+    .slide.active .delay-3 { animation-delay: 0.22s; }
+    .slide.active .delay-4 { animation-delay: 0.30s; }
+
+    .anim-item {
+      opacity: 0;
+      transform: translate3d(0, 18px, -30px) rotateX(8deg);
+    }
+
+    @keyframes pop3D {
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) rotateX(0deg);
+      }
+    }
+
+    .slide-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tag {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.24), rgba(0, 245, 212, 0.18));
+      color: var(--emerald);
+      border: 1px solid rgba(0, 245, 212, 0.4);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+    }
+
+    .badge-num {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--violet-soft);
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+
+    .slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      transform-style: preserve-3d;
+      margin: 10px 0;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 3.1vw, 2.65rem);
+      line-height: 1.2;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--emerald), var(--cyan), var(--violet-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+      background: linear-gradient(90deg, #ffffff, var(--emerald));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+      line-height: 1.3;
+    }
+
+    p.subtitle {
+      font-size: clamp(0.92rem, 1.25vw, 1.12rem);
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    /* 3D Interactive Tilt Cards */
+    .tilt-card {
+      position: relative;
+      background: var(--glass-card);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 4px solid var(--emerald);
+      border-radius: 14px;
+      padding: 18px 20px;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.25s ease, border-color 0.25s ease;
+      overflow: hidden;
+    }
+
+    .tilt-card:nth-child(2) {
+      border-left-color: var(--violet);
+    }
+
+    .tilt-card:nth-child(3) {
+      border-left-color: var(--cyan);
+    }
+
+    .tilt-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--mx, 50%) var(--my, 50%),
+        rgba(0, 245, 212, 0.2),
+        rgba(139, 92, 246, 0.1) 45%,
+        transparent 70%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .tilt-card:hover {
+      border-color: var(--emerald);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 245, 212, 0.22);
+    }
+
+    .tilt-card:hover::after {
+      opacity: 1;
+    }
+
+    .tilt-card h3 {
+      font-size: 1.06rem;
+      color: var(--emerald);
+      margin-bottom: 8px;
+    }
+
+    .tilt-card:nth-child(2) h3 {
+      color: var(--violet-soft);
+    }
+
+    .tilt-card:nth-child(3) h3 {
+      color: var(--cyan);
+    }
+
+    .tilt-card p, .tilt-card li {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.48;
+    }
+
+    ul.clean-list {
+      list-style: none;
+    }
+
+    ul.clean-list li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 10px;
+      font-size: 0.98rem;
+      line-height: 1.48;
+      color: var(--text-main);
+    }
+
+    ul.clean-list li:last-child {
+      margin-bottom: 0;
+    }
+
+    ul.clean-list li::before {
+      content: "◆";
+      position: absolute;
+      left: 0;
+      color: var(--emerald);
+      font-size: 0.82rem;
+      top: 2px;
+    }
+
+    /* 5-Stage Flow */
+    .stages-flow {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .stage-box {
+      background: var(--glass-card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .stage-box:hover {
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(139, 92, 246, 0.3);
+    }
+
+    .stage-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--violet), var(--emerald));
+      color: #ffffff;
+      font-weight: 800;
+      border-radius: 50%;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.45);
+    }
+
+    .stage-box h4 {
+      color: var(--emerald);
+      font-size: 0.96rem;
+      margin-bottom: 6px;
+    }
+
+    .stage-box p {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      line-height: 1.4;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.93rem;
+      background: var(--glass-card);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+
+    th, td {
+      padding: 11px 15px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      line-height: 1.42;
+    }
+
+    th {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.28), rgba(0, 245, 212, 0.2));
+      color: var(--emerald);
+      font-weight: 700;
+    }
+
+    td {
+      color: var(--text-muted);
+    }
+
+    /* Arabic Helper Box */
+    .arabic-cue {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px dashed var(--violet-soft);
+      border-radius: 10px;
+      direction: rtl;
+      text-align: right;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #e0f2fe;
+    }
+
+    .arabic-cue strong {
+      color: var(--emerald);
+    }
+
+    body.hide-arabic .arabic-cue {
+      display: none;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .slide-footer span {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: relative;
+      z-index: 20;
+      background: rgba(6, 9, 19, 0.86);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(139, 92, 246, 0.35);
+      padding: 9px 24px calc(9px + env(safe-area-inset-bottom)) 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .dot.active {
+      width: 24px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--violet), var(--emerald));
+      box-shadow: 0 0 12px var(--emerald);
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* ================= MOBILE / PHONE OPTIMIZATION ================= */
+    @media (max-width: 820px) {
+      .orb-1 { width: 300px; height: 300px; }
+      .orb-2 { width: 340px; height: 340px; }
+      .orb-3 { width: 240px; height: 240px; }
+
+      .toolbar {
+        padding: calc(8px + env(safe-area-inset-top)) 12px 8px 12px;
+      }
+
+      .brand {
+        font-size: 0.78rem;
+        gap: 6px;
+      }
+
+      .brand span {
+        max-width: 155px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .toolbar-actions {
+        gap: 6px;
+      }
+
+      .btn {
+        padding: 6px 10px;
+        font-size: 0.74rem;
+        border-radius: 7px;
+      }
+
+      .hide-mobile {
+        display: none;
+      }
+
+      .stage-viewport {
+        padding: 10px 10px;
+        perspective: none;
+      }
+
+      .slide {
+        width: calc(100% - 20px);
+        height: calc(100% - 20px);
+        padding: 16px 16px 12px 16px;
+        border-radius: 16px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        transform-style: flat;
+        transform: translate3d(40px, 0, 0) scale(0.96);
+        transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      }
+
+      .slide.prev {
+        transform: translate3d(-40px, 0, 0) scale(0.96);
+      }
+
+      .slide.active {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      .anim-item {
+        transform: translateY(12px);
+      }
+
+      @keyframes pop3D {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .slide-content {
+        justify-content: flex-start;
+        margin: 12px 0;
+      }
+
+      .tag {
+        font-size: 0.66rem;
+        padding: 3px 9px;
+        letter-spacing: 0.5px;
+      }
+
+      .badge-num {
+        font-size: 0.8rem;
+      }
+
+      h1 {
+        font-size: 1.55rem;
+        margin-bottom: 8px;
+      }
+
+      h2 {
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+        padding-bottom: 6px;
+      }
+
+      p.subtitle {
+        font-size: 0.88rem;
+        margin-bottom: 12px;
+      }
+
+      .grid-2, .grid-3 {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .tilt-card {
+        padding: 13px 14px;
+        border-radius: 12px;
+      }
+
+      .tilt-card h3 {
+        font-size: 0.98rem;
+        margin-bottom: 5px;
+      }
+
+      .tilt-card p, .tilt-card li {
+        font-size: 0.85rem;
+        line-height: 1.44;
+      }
+
+      ul.clean-list li {
+        font-size: 0.88rem;
+        padding-left: 17px;
+        margin-bottom: 8px;
+      }
+
+      /* Mobile Vertical Compact Layout for 5 Stages */
+      .stages-flow {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 2px;
+      }
+
+      .stage-box {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 12px;
+        padding: 10px 12px;
+        border-radius: 11px;
+      }
+
+      .stage-num {
+        margin-bottom: 0;
+        width: 28px;
+        height: 28px;
+        font-size: 0.84rem;
+      }
+
+      .stage-info h4 {
+        font-size: 0.9rem;
+        margin-bottom: 2px;
+      }
+
+      .stage-info p {
+        font-size: 0.8rem;
+        line-height: 1.35;
+      }
+
+      /* Mobile Table Fit */
+      table {
+        font-size: 0.78rem;
+      }
+
+      th, td {
+        padding: 8px 8px;
+      }
+
+      .arabic-cue {
+        margin-top: 12px;
+        padding: 9px 12px;
+        font-size: 0.83rem;
+        line-height: 1.5;
+      }
+
+      .slide-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        font-size: 0.72rem;
+        padding-top: 7px;
+      }
+
+      .bottom-nav {
+        padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) 12px;
+      }
+
+      .dots {
+        gap: 5px;
+      }
+
+      .dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .dot.active {
+        width: 18px;
+      }
+
+      .nav-btns .btn {
+        padding: 8px 14px;
+        font-size: 0.82rem;
+      }
+    }
+
+    /* ================= PRINT / PDF EXPORT ================= */
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+
+      html, body {
+        width: 1280px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #060913 !important;
+        display: block !important;
+      }
+
+      .aurora-bg, #bg3dCanvas, .toolbar, .progress-track, .bottom-nav {
+        display: none !important;
+      }
+
+      .stage-viewport {
+        display: block !important;
+        padding: 0 !important;
+        perspective: none !important;
+        overflow: visible !important;
+      }
+
+      .slide {
+        position: relative !important;
+        width: 1280px !important;
+        height: 720px !important;
+        opacity: 1 !important;
+        transform: none !important;
+        border-radius: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: visible !important;
+        background: radial-gradient(circle at top right, #1b1438 0%, #091526 55%, #060913 100%) !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .anim-item {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Animated Aurora Orbs -->
+  <div class="aurora-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- 3D Flowing Wave Canvas -->
+  <canvas id="bg3dCanvas"></canvas>
+
+  <!-- Top Controls -->
+  <div class="toolbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <span>PPIS 3D DECK — SLOVIC &amp; RENN</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn" id="toggleArBtn" onclick="toggleArabic()">إخفاء العربي</button>
+      <button class="btn" onclick="toggleFullScreen()">ملء الشاشة</button>
+      <button class="btn btn-accent" onclick="window.print()">PDF</button>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- 3D Stage -->
+  <div class="stage-viewport" id="stageViewport">
+
+    <!-- SLIDE 1 -->
+    <section class="slide active">
+      <div class="slide-top">
+        <span class="tag">Comparative Book Review</span>
+        <span class="badge-num">01 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h1 class="anim-item delay-1">From <span>Risk Perception</span> to <span>Risk Governance</span></h1>
+        <p class="subtitle anim-item delay-2">
+          A Critical Synthesis of Paul Slovic (2000) and Ortwin Renn (2008) for Public Policy Information Systems (PPIS)
+        </p>
+        <div class="grid-2 anim-item delay-3">
+          <div class="tilt-card">
+            <h3>Book 1: The Perception of Risk</h3>
+            <p><strong>Author:</strong> Paul Slovic (2000)<br/><strong>Focus:</strong> Behavioral Psychology &amp; Public Risk Judgment</p>
+          </div>
+          <div class="tilt-card">
+            <h3>Book 2: Risk Governance</h3>
+            <p><strong>Author:</strong> Ortwin Renn (2008)<br/><strong>Focus:</strong> Institutional Frameworks &amp; Coping with Uncertainty</p>
+          </div>
+        </div>
+        <div class="arabic-cue anim-item delay-4">
+          <strong>مفتاح الشرح:</strong> المقدمة والتعريف بالكتابين؛ الأول يفسر <strong>كيف يُدرك المواطن الخطر نفسياً (Slovic)</strong>، والثاني يوضح <strong>كيف تُدير الدولة الخطر مؤسسياً (Renn)</strong>.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Selection Rationale</span>
+        <span class="badge-num">02 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Why Slovic (2000) + Renn (2008)?</h2>
+        <div class="grid-3 anim-item delay-2">
+          <div class="tilt-card">
+            <h3>1. Data vs. Human Reality</h3>
+            <p>Information systems quantify risk using statistics, while citizens judge risk through emotion and lived experience. Combining both prevents policy blind spots.</p>
+          </div>
+          <div class="tilt-card">
+            <h3>2. Micro to Macro Link</h3>
+            <p>Slovic diagnoses individual and social psychology (Micro); Renn builds the institutional governance model for governments (Macro).</p>
+          </div>
+          <div class="tilt-card">
+            <h3>3. Policy Legitimacy</h3>
+            <p>Technically sound policies fail without public trust. Together, both books solve the core challenge of <strong>Risk Communication</strong>.</p>
+          </div>
+        </div>
+        <div class="arabic-cue anim-item delay-3">
+          <strong>مفتاح الشرح:</strong> أسباب اختيار الكتابين: 1) الربط بين لغة الأرقام ونظم المعلومات وبين سلوك البشر. 2) التكامل بين مستوى الفرد (Slovic) ومستوى الدولة (Renn). 3) كسب ثقة الجمهور.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Book 1 — Paul Slovic (2000)</span>
+        <span class="badge-num">03 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">The Perception of Risk: Core Thesis</h2>
+        <p class="subtitle anim-item delay-2">
+          Risk does not exist "out there" independent of human minds and cultures; human beings invented the concept of risk to help understand and cope with dangers.
+        </p>
+        <ul class="clean-list anim-item delay-3">
+          <li><strong>The Expert vs. Layperson Gap:</strong> Experts evaluate risk using expected annual fatalities and statistical probabilities.</li>
+          <li><strong>Public Multidimensional Judgment:</strong> Citizens incorporate fairness, controllability, voluntariness, and catastrophic potential.</li>
+          <li><strong>Asymmetry of Trust:</strong> Trust is fragile — it takes years to build and a single mismanaged crisis to destroy.</li>
+        </ul>
+        <div class="arabic-cue anim-item delay-4">
+          <strong>مفتاح الشرح:</strong> الفكرة الأساسية لـ Slovic: <strong>الخبراء يقيسون الخطر بالإحصائيات</strong>، بينما <strong>المواطن يقيسه بالعدالة والسيطرة والنتائج الكارثية</strong>، وتجاهل نظرة الجمهور يدمّر الثقة المؤسسية.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Book 1 — Analytical Models</span>
+        <span class="badge-num">04 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Psychometric Paradigm &amp; Affect Heuristic</h2>
+        <div class="grid-2 anim-item delay-2">
+          <div class="tilt-card">
+            <h3>The Psychometric Paradigm</h3>
+            <ul class="clean-list">
+              <li><strong>Factor 1 — Dread Risk:</strong> Uncontrollable, catastrophic, fatal, and involuntary hazards (e.g., nuclear accidents).</li>
+              <li><strong>Factor 2 — Unknown Risk:</strong> New, invisible, delayed, and scientifically unfamiliar hazards (e.g., emerging tech).</li>
+            </ul>
+          </div>
+          <div class="tilt-card">
+            <h3>The Affect Heuristic</h3>
+            <ul class="clean-list">
+              <li><strong>Emotion Before Analysis:</strong> People rely on immediate feelings (good/bad) to judge risks and benefits.</li>
+              <li><strong>Inverse Relationship:</strong> If people like an activity, they judge its risks as low and benefits as high — and vice versa.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="arabic-cue anim-item delay-3">
+          <strong>مفتاح الشرح:</strong> أدوات التحليل عند Slovic: الجمهور يحكم على الخطر بعاملين: <strong>الفزع (Dread)</strong> و<strong>المجهول (Unknown)</strong>، كما أن <strong>المشاعر الفورية (Affect)</strong> تسبق التفكير المنطقي والأرقام.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Book 2 — Ortwin Renn (2008)</span>
+        <span class="badge-num">05 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Risk Governance: Coping with a Complex World</h2>
+        <p class="subtitle anim-item delay-2">
+          Moving beyond narrow technical "Risk Management" to holistic "Risk Governance" that integrates institutions, rules, data, and stakeholders.
+        </p>
+        <div class="grid-3 anim-item delay-3">
+          <div class="tilt-card">
+            <h3>1. Complexity</h3>
+            <p>Difficulty tracing cause-and-effect relationships due to multiple interacting variables in modern systems.</p>
+          </div>
+          <div class="tilt-card">
+            <h3>2. Uncertainty</h3>
+            <p>Lack of reliable data, statistical variation, or inability to predict future outcomes accurately.</p>
+          </div>
+          <div class="tilt-card">
+            <h3>3. Ambiguity</h3>
+            <p>Conflicting societal values and disagreements over what risk means and what level of risk is acceptable.</p>
+          </div>
+        </div>
+        <div class="arabic-cue anim-item delay-4">
+          <strong>مفتاح الشرح:</strong> Renn يوضح أن الإدارة التقليدية لم تعد تكفي بسبب 3 تحديات حديثة: <strong>التعقيد (Complexity)</strong>، <strong>عدم اليقين ونقص البيانات (Uncertainty)</strong>، و<strong>الغموض وتضارب القيم (Ambiguity)</strong>.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Book 2 — Institutional Framework</span>
+        <span class="badge-num">06 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Renn’s 5-Stage Risk Governance Model</h2>
+        <div class="stages-flow anim-item delay-2">
+          <div class="stage-box tilt-card">
+            <div class="stage-num">1</div>
+            <div class="stage-info">
+              <h4>Pre-Assessment</h4>
+              <p>Problem framing, early warning &amp; screening.</p>
+            </div>
+          </div>
+          <div class="stage-box tilt-card">
+            <div class="stage-num">2</div>
+            <div class="stage-info">
+              <h4>Risk Appraisal</h4>
+              <p>Technical assessment + <strong>Concern Assessment</strong>.</p>
+            </div>
+          </div>
+          <div class="stage-box tilt-card">
+            <div class="stage-num">3</div>
+            <div class="stage-info">
+              <h4>Characterization</h4>
+              <p>Judging tolerability &amp; acceptability of risk.</p>
+            </div>
+          </div>
+          <div class="stage-box tilt-card">
+            <div class="stage-num">4</div>
+            <div class="stage-info">
+              <h4>Risk Management</h4>
+              <p>Designing regulations, policies &amp; controls.</p>
+            </div>
+          </div>
+          <div class="stage-box tilt-card">
+            <div class="stage-num">5</div>
+            <div class="stage-info">
+              <h4>Communication</h4>
+              <p>Continuous two-way dialogue at every stage.</p>
+            </div>
+          </div>
+        </div>
+        <div class="arabic-cue anim-item delay-3">
+          <strong>مفتاح الشرح:</strong> مراحل حوكمة المخاطر الـ 5 عند Renn: أهم إضافة هي دمج التقييم الفني مع <strong>تقييم مخاوف الناس (Concern Assessment)</strong> في المرحلة الثانية، وجعل <strong>التواصل</strong> مستمراً في كل المراحل.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Synthesis &amp; Intersection</span>
+        <span class="badge-num">07 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Where Slovic &amp; Renn Meet: SARF &amp; Comparison</h2>
+        <p class="subtitle anim-item delay-2">
+          <strong>Social Amplification of Risk Framework (SARF):</strong> Co-developed by Slovic &amp; Renn to show how media, social networks, and institutions amplify or attenuate public risk signals.
+        </p>
+        <table class="anim-item delay-3">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Paul Slovic (2000)</th>
+              <th>Ortwin Renn (2008)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Core Question</strong></td>
+              <td>How do humans perceive &amp; feel risk?</td>
+              <td>How do institutions govern complex risks?</td>
+            </tr>
+            <tr>
+              <td><strong>Primary Lens</strong></td>
+              <td>Cognitive &amp; Behavioral Psychology</td>
+              <td>Policy Governance &amp; Systems Theory</td>
+            </tr>
+            <tr>
+              <td><strong>PPIS Value</strong></td>
+              <td>Explains user/citizen reaction to data</td>
+              <td>Structures decision support &amp; participation</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="arabic-cue anim-item delay-4">
+          <strong>مفتاح الشرح:</strong> نقطة الالتقاء: إطار <strong>التضخيم الاجتماعي للمخاطر (SARF)</strong> الذي يفسر دور الإعلام والسوشيال ميديا في تضخيم أو تخفيف الخطر؛ <strong>Slovic يشخص المشكلة، وRenn يقدم الحل المؤسسي</strong>.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span>Amal Emad</span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="tag">Conclusion &amp; Takeaways</span>
+        <span class="badge-num">08 / 08</span>
+      </div>
+      <div class="slide-content">
+        <h2 class="anim-item delay-1">Key Lessons for Public Policy Decision Makers</h2>
+        <ul class="clean-list anim-item delay-2">
+          <li><strong>Never Dismiss Public Perception:</strong> Treating citizen fears as "irrational" guarantees policy resistance and loss of legitimacy.</li>
+          <li><strong>Integrate Concern Assessment into IS:</strong> Public Policy Information Systems should track both objective risk metrics and public sentiment data.</li>
+          <li><strong>Match Governance to Risk Type:</strong> Technical problems need experts; high-ambiguity policy problems require inclusive stakeholder participation.</li>
+        </ul>
+        <div class="arabic-cue anim-item delay-3">
+          <strong>مفتاح الشرح:</strong> الخلاصة النهائية: نظم معلومات السياسات العامة (PPIS) الناجحة لا تكتفي بتحليل الأرقام، بل تدمج <strong>بيانات قلق وإدراك المواطنين</strong> لضمان قبول ونجاح السياسة العامة.
+        </div>
+      </div>
+      <div class="slide-footer">
+        <div>Prepared by: <span> Amal Emad </span> — 4th Year, PPIS</div>
+        <div>Faculty of Commerce — Assiut University</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <div class="dots" id="dotsContainer"></div>
+    <div class="nav-btns">
+      <button class="btn" id="prevBtn" onclick="changeSlide(-1)">← Prev</button>
+      <button class="btn btn-accent" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    /* ================= 1. SLIDE NAVIGATION & 3D STAGE ================= */
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const progressFill = document.getElementById('progressFill');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const stageViewport = document.getElementById('stageViewport');
+    let current = 0;
+    let waveSurge = 0;
+
+    slides.forEach((_, idx) => {
+      const dot = document.createElement('div');
+      dot.className = idx === 0 ? 'dot active' : 'dot';
+      dot.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(dot);
+    });
+
+    const dots = document.querySelectorAll('.dot');
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      waveSurge = 0.14;
+      current = index;
+
+      slides.forEach((slide, i) => {
+        slide.classList.remove('active', 'prev');
+        if (i === current) {
+          slide.classList.add('active');
+          slide.scrollTop = 0;
+        } else if (i < current) {
+          slide.classList.add('prev');
+        }
+      });
+
+      dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === slides.length - 1;
+    }
+
+    function changeSlide(dir) {
+      goToSlide(current + dir);
+    }
+
+    /* Keyboard Navigation */
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        changeSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        changeSlide(-1);
+      }
+    });
+
+    /* Mobile Touch Swipe Navigation (Left / Right) */
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    stageViewport.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    stageViewport.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1) {
+        const deltaX = e.changedTouches[0].clientX - touchStartX;
+        const deltaY = e.changedTouches[0].clientY - touchStartY;
+
+        if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY) * 1.35) {
+          if (deltaX < 0) {
+            changeSlide(1);
+          } else {
+            changeSlide(-1);
+          }
+        }
+      }
+    }, { passive: true });
+
+    function toggleArabic() {
+      document.body.classList.toggle('hide-arabic');
+      const btn = document.getElementById('toggleArBtn');
+      const hidden = document.body.classList.contains('hide-arabic');
+      const isMobile = window.innerWidth <= 820;
+      btn.textContent = hidden
+        ? (isMobile ? 'إظهار العربي' : 'إظهار التوضيح بالعربي')
+        : (isMobile ? 'إخفاء العربي' : 'إخفاء التوضيح بالعربي');
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    /* ================= 2. 3D MOUSE TILT ON CARDS (DESKTOP) ================= */
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
+    if (!isTouchDevice) {
+      document.querySelectorAll('.tilt-card').forEach((card) => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          const rotateX = ((y - centerY) / centerY) * -7;
+          const rotateY = ((x - centerX) / centerX) * 7;
+
+          card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+          card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+          card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(12px)`;
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateZ(0px)';
+        });
+      });
+    }
+
+    /* ================= 3. MOVING 3D FLOWING PARTICLE WAVE ENGINE ================= */
+    const canvas = document.getElementById('bg3dCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+    let mouseX = 0, mouseY = 0;
+
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / width - 0.5) * 1.4;
+      mouseY = (e.clientY / height - 0.5) * 1.4;
+    });
+
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1) {
+        mouseX = (e.touches[0].clientX / width - 0.5) * 1.1;
+        mouseY = (e.touches[0].clientY / height - 0.5) * 1.1;
+      }
+    }, { passive: true });
+
+    let time = 0;
+
+    function renderMoving3DBackground() {
+      ctx.clearRect(0, 0, width, height);
+
+      time += 0.025 + waveSurge;
+      waveSurge *= 0.92;
+
+      const isMobile = width <= 820;
+      const cols = isMobile ? 20 : 34;
+      const rows = isMobile ? 13 : 18;
+      const spacing = isMobile ? 54 : 58;
+      const fov = isMobile ? 480 : 560;
+      const projectedGrid = [];
+
+      for (let r = 0; r < rows; r++) {
+        const rowPoints = [];
+        for (let c = 0; c < cols; c++) {
+          const x = (c - cols / 2) * spacing;
+          const z = r * spacing + 140;
+
+          const wave1 = Math.sin(c * 0.28 + time) * 44;
+          const wave2 = Math.cos(r * 0.35 + time * 0.85) * 38;
+          const y = (isMobile ? 140 : 175) + wave1 + wave2 + mouseY * 55;
+
+          const shiftedX = x + mouseX * 90;
+          const scale = fov / (fov + z);
+
+          rowPoints.push({
+            px: width / 2 + shiftedX * scale,
+            py: height / 2 + y * scale,
+            scale,
+            heightVal: wave1 + wave2
+          });
+        }
+        projectedGrid.push(rowPoints);
+      }
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const p = projectedGrid[r][c];
+          const alpha = Math.min(0.55, p.scale * 0.72);
+          const isEmerald = p.heightVal > 0;
+
+          if (c < cols - 1) {
+            const nextC = projectedGrid[r][c + 1];
+            ctx.strokeStyle = isEmerald
+              ? `rgba(0, 245, 212, ${alpha * 0.5})`
+              : `rgba(139, 92, 246, ${alpha * 0.55})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(nextC.px, nextC.py);
+            ctx.stroke();
+          }
+
+          if (r < rows - 1) {
+            const nextR = projectedGrid[r + 1][c];
+            ctx.strokeStyle = `rgba(56, 189, 248, ${alpha * 0.32})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(p.px, p.py);
+            ctx.lineTo(nextR.px, nextR.py);
+            ctx.stroke();
+          }
+
+          const dotRadius = Math.max(1.2, 3.2 * p.scale);
+          ctx.beginPath();
+          ctx.arc(p.px, p.py, dotRadius, 0, Math.PI * 2);
+          ctx.fillStyle = isEmerald
+            ? `rgba(0, 245, 212, ${alpha + 0.25})`
+            : `rgba(196, 181, 253, ${alpha + 0.2})`;
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(renderMoving3DBackground);
+    }
+
+    renderMoving3DBackground();
+    goToSlide(0);
+  </script>
+</body>
+</html>
